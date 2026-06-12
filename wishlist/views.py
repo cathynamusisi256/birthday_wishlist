@@ -35,7 +35,7 @@ def claim_item(request, item_id):
         item.save()
 
     #reload the page so that they see the updated table instantly!
-    return redirect('public_list')
+    return redirect('public_wishlist')
 
 # ... (Keep your wishlist_dashboard and claim_item functions exactly as they are)
 
