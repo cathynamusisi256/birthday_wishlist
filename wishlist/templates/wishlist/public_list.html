@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Surprise Me! 🎂 Wishlist</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 40px;
+            color: #333;
+            background-color: #fcfcfc;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        tr:hover {
+            background-color: #fdfdfd;
+        }
+
+        .btn-claim {
+            background-color: #ff477e;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-claim:hover {
+            background-color: #e03e6f;
+        }
+
+        .claimed-text {
+            color: #bcbcbc;
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        .btn-buy {
+            color: #0077b6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-buy:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Surprise Me! 🎂 😊</h1>
+        <p>August 7th is around the corner! If you would love to get me a birthday gift, here is a live tracker of
+            things I need. Click <strong>"Claim Gift ✨"</strong> to promise an item so others don't buy the same thing!
+        </p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Estimated Price</th>
+                    <th>Where to Buy</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.description|default:"--" }}</td>
+                    <td>
+                        {% if item.estimated_price %}
+                        UGX {{ item.estimated_price }}
+                        {% else %}
+                        Priceless ❤️
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.url_link %}
+                        <a href="{{ item.url_link }}" target="_blank" class="btn-buy">Link 🔗</a>
+                        {% else %}
+                        --
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.is_claimed %}
+                        <span class="claimed-text">Promised/Claimed 🎁</span>
+                        {% else %}
+                        <form action="{% url 'claim_item' item.id %}" method="POST" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-claim">Claim Gift ✨</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #888; padding: 30px;">No items on the wishlist
+                        just yet! Check back soon.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+
+</html>

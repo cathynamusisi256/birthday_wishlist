@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Birthday Wishlist Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 40px;
+            color: #333;
+            background-color: #fcfcfc;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Form Box Styles */
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+
+        .form-box h3 {
+            margin-top: 0;
+            color: #ff477e;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group-full {
+            grid-column: span 2;
+        }
+
+        .form-box input,
+        .form-box textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .btn-add {
+            background-color: #2a9d8f;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        .btn-add:hover {
+            background-color: #218074;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        tr:hover {
+            background-color: #fdfdfd;
+        }
+
+        /* Action buttons */
+        .btn-claim {
+            background-color: #ff477e;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-claim:hover {
+            background-color: #e03e6f;
+        }
+
+        .claimed-text {
+            color: #2a9d8f;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .btn-buy {
+            color: #0077b6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-buy:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>My Birthday Wishlist Dashboard 🎂 😊</h1>
+        <p>Here are the things I wish for my birthday on 7th August.</p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <!-- ➕ NEW ITEM INPUT BOX -->
+        <div class="form-box">
+            <h3>Add a New Wishlist Item ✨</h3>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div>
+                        <label style="font-weight:600; font-size:13px;">Item Name*</label>
+                        {{ form.name }}
+                    </div>
+                    <div>
+                        <label style="font-weight:600; font-size:13px;">Estimated Price (UGX)</label>
+                        {{ form.estimated_price }}
+                    </div>
+                    <div class="form-group-full">
+                        <label style="font-weight:600; font-size:13px;">Link to Buy (Optional)</label>
+                        {{ form.url_link }}
+                    </div>
+                    <div class="form-group-full">
+                        <label style="font-weight:600; font-size:13px;">Description / Details (Optional)</label>
+                        {{ form.description }}
+                    </div>
+                </div>
+                <!-- This hidden name tag helps our view recognize this exact form submission -->
+                <button type="submit" name="add_item" class="btn-add">Add to Wishlist 🎁</button>
+            </form>
+        </div>
+
+        <!-- 📊 THE WISHLIST TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Estimated Price</th>
+                    <th>Where to Buy</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.description|default:"--" }}</td>
+                    <td>
+                        {% if item.estimated_price %}
+                        UGX {{ item.estimated_price }}
+                        {% else %}
+                        Priceless ❤️
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.url_link %}
+                        <a href="{{ item.url_link }}" target="_blank" class="btn-buy">Link 🔗</a>
+                        {% else %}
+                        --
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.is_claimed %}
+                        <span class="claimed-text">Claimed 🎁</span>
+                        {% else %}
+                        <form action="{% url 'claim_item' item.id %}" method="POST" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-claim">Claim Gift ✨</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #888; padding: 30px;">No items added to your
+                        wishlist yet! Use the box above to add your first item.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+
+</html>
